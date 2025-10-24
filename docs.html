@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentasi Pekerjaan - PT KOLLEGA GROUP INDONESIA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Gaya CSS sama seperti di member.html */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .sidebar { background-color: #1f2937; }
+        .admin-delete-btn { color: #ef4444; border: none; padding: 0.25rem; cursor: pointer; transition: color 0.2s; line-height: 1; }
+        .admin-delete-btn:hover { color: #b91c1c; }
+        .download-btn { background-color: #3b82f6; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.2s; }
+        .download-btn:hover { background-color: #2563eb; }
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script> 
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script> 
+</head>
+<body class="flex min-h-screen">
+
+    <aside class="sidebar w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out">
+        <a href="index.html" class="text-white flex items-center space-x-2 px-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <span class="text-xl font-extrabold">Data Center</span>
+        </a>
+        <nav>
+            <a href="index.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-gray-700 text-gray-400 hover:text-white">Dashboard</a>
+            <a href="member.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-gray-700 text-gray-400 hover:text-white">Data SDM/Karyawan</a>
+            <a href="inventaris.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-gray-700 text-gray-400 hover:text-white">Data Inventaris</a>
+            <a href="docs.html" class="block py-2.5 px-4 rounded transition duration-200 bg-gray-700 text-white font-semibold">Dokumentasi Pekerjaan</a>
+            <a href="cctv.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-gray-700 text-gray-400 hover:text-white">Akun CCTV</a>
+            <a href="email.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-gray-700 text-gray-400 hover:text-white">Akun Email & ESB</a>
+            <button id="logout-btn" class="w-full py-2.5 px-4 mt-8 text-sm text-red-400 bg-red-800 rounded hover:bg-red-700 transition duration-200">
+                Keluar (Logout)
+            </button>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-10 overflow-y-auto">
+        <h1 class="text-4xl font-bold mb-8 text-yellow-700">Dokumentasi Pekerjaan</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="bg-white p-6 rounded-lg shadow-xl border-t-4 border-yellow-500 h-fit">
+                <h2 class="text-xl font-bold mb-3 text-yellow-700 flex items-center">Input Link Dokumen Baru</h2>
+                <form id="add-link-form" class="space-y-3 mb-5 text-sm p-3 bg-gray-50 rounded-lg">
+                    <input type="text" id="link-title" placeholder="Nama Pekerjaan (Ex: Proyek Migrasi Server)" required class="w-full p-2 border rounded">
+                    <input type="url" id="link-url" placeholder="Paste Link Dokumen di sini..." required class="w-full p-2 border rounded">
+                    <button type="submit" class="w-full bg-yellow-500 text-white py-2 rounded-md hover:bg-yellow-600 transition">Simpan Link Dokumen</button>
+                </form>
+
+                <button id="download-docs-btn" class="download-btn w-full">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download Dokumentasi (.csv)
+                </button>
+            </div>
+            
+            <div class="bg-white p-6 rounded-lg shadow-xl border-t-4 border-yellow-500">
+                <h2 class="text-xl font-bold mb-3 text-yellow-700">Daftar Link Pekerjaan Tersimpan</h2>
+                <div id="links-list" class="space-y-2 p-1 border rounded bg-white max-h-[500px] overflow-y-auto">
+                    </div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDocsData();
+        });
+    </script>
+</body>
+</html>

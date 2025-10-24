@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - PT KOLLEGA GROUP INDONESIA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* * ==============================================
+         * ⭐ TEMA IT/TEKNOLOGI & BACKGROUND ⭐
+         * ==============================================
+         */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Orbitron:wght@400..900&display=swap');
+        
+        /* Font utama Inter, Font judul Orbitron */
+        body { font-family: 'Inter', sans-serif; background-color: #0d1117; color: #e5e7eb; } 
+        
+        /* GANTI DENGAN NAMA FILE FOTO ANDA */
+        /* Pastikan gambar berada di folder yang sama atau tentukan path yang benar */
+        #main-container {
+            background-image: url('10.jpg'); /* ⭐ GANTI DENGAN NAMA FOTO ANDA ⭐ */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Sidebar gelap */
+        .sidebar { background-color: #0d1117; border-right: 1px solid #1f2937; } 
+        .sidebar a:hover { background-color: #1f2937; color: #ffffff; }
+        
+        /* Judul utama */
+        .primary-color-text { color: #3b82f6; } 
+
+        /* Kartu Menu dengan efek kaca/blur */
+        .card-menu { 
+            backdrop-filter: blur(5px); /* Efek Kaca/Blur */
+            background-color: rgba(255, 255, 255, 0.05); /* Sedikit transparan */
+            border: 1px solid rgba(59, 130, 246, 0.3); /* Border biru transparan */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease; 
+            cursor: pointer;
+            border-radius: 12px;
+        }
+        .card-menu:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.2); 
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Angka Ringkasan */
+        .summary-count {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Tombol Drive */
+        .drive-btn {
+            background-color: #10b981; /* Warna hijau teal */
+            transition: background-color 0.3s;
+        }
+        .drive-btn:hover {
+            background-color: #059669;
+        }
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script> 
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script> 
+</head>
+<body class="flex min-h-screen">
+
+    <aside class="sidebar w-64 space-y-6 py-7 px-4 fixed h-full shadow-lg z-10">
+        <a href="index.html" class="text-white flex items-center space-x-2 border-b pb-4 border-gray-700">
+            <svg class="w-8 h-8 primary-color-text" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1h-.75m-7.5 0h2.25m-2.25 0V8.25m15 4.5v-4.5m-15 4.5h2.25m-15 0a4.5 4.5 0 114.5 4.5h15a4.5 4.5 0 11-4.5-4.5m-4.5-5.625 3 2.25V21h3v-8.25l3-2.25M9 6.75V4.5a2.25 2.25 0 012.25-2.25h2.5a2.25 2.25 0 012.25 2.25v2.25M9 6.75h3-6"></path></svg>
+            <span class="text-xl font-extrabold text-white">Penyimpanan Data</span>
+        </a>
+        <nav class="space-y-1">
+            <a href="index.html" class="block py-2.5 px-4 rounded transition duration-200 bg-blue-600 text-white font-semibold shadow-md">
+                <span id="welcome-message">Dashboard</span>
+            </a>
+            <a href="member.html" class="block py-2.5 px-4 rounded transition duration-200 text-gray-400 hover:bg-gray-800 hover:text-white">Data SDM/Karyawan</a>
+            <a href="inventaris.html" class="block py-2.5 px-4 rounded transition duration-200 text-gray-400 hover:bg-gray-800 hover:text-white">Data Inventaris</a>
+            <a href="docs.html" class="block py-2.5 px-4 rounded transition duration-200 text-gray-400 hover:bg-gray-800 hover:text-white">Dokumentasi Pekerjaan-Rahman Ramadhan</a>
+            <a href="cctv.html" class="block py-2.5 px-4 rounded transition duration-200 text-gray-400 hover:bg-gray-800 hover:text-white">Akun CCTV</a>
+            <a href="email.html" class="block py-2.5 px-4 rounded transition duration-200 text-gray-400 hover:bg-gray-800 hover:text-white">Akun Email & ESB</a>
+            <button id="logout-btn" class="w-full py-2.5 px-4 mt-8 text-sm text-red-400 bg-red-900 rounded hover:bg-red-800 transition duration-200">
+                Keluar (Logout)
+            </button>
+        </nav>
+    </aside>
+
+    <main id="main-container" class="flex-1 ml-64 p-10 overflow-y-auto min-h-screen">
+        
+        <div class="bg-black bg-opacity-70 p-8 rounded-xl min-h-[calc(100vh-80px)]">
+            
+            <h2 class="text-5xl font-extrabold mb-4 primary-color-text font-['Orbitron'] border-b border-blue-700 pb-3">
+                PT KOLLEGA GROUP INDONESIA
+            </h2>
+            <p class="text-gray-400 mb-10 text-lg">Pusat Informasi dan Dokumentasi.</p>
+            <p class="text-gray-400 mb-10 text-lg">2025@itsupport.</p>
+            
+            <a href="https://drive.google.com/drive/folders/1SoYGgZu5tPrZz6XkIgsEOi0QOiP4x07u?usp=sharing" target="_blank" class="mb-12 inline-flex items-center px-8 py-4 text-base font-bold rounded-xl shadow-lg text-white drive-btn transform hover:scale-105 transition duration-300">
+                <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19l7-7 7 7M5 5l7 7 7-7"></path></svg>
+                Akses Folder Utama Dokumen (Google Drive)
+            </a>
+            
+            <h2 class="text-3xl font-bold mt-10 mb-6 text-gray-200 border-l-4 border-gray-500 pl-3">Ringkasan Data Cepat</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <a href="member.html" class="p-6 card-menu border-l-4 border-blue-400">
+                    <h3 class="text-lg font-bold mb-2 text-blue-300">Data SDM/Karyawan</h3>
+                    <p class="text-gray-400 mb-3 text-sm">Total Personil Terdaftar:</p>
+                    <div id="summary-dataMember" class="text-4xl font-extrabold text-blue-400 summary-count">...</div>
+                </a>
+
+                <a href="inventaris.html" class="p-6 card-menu border-l-4 border-green-400">
+                    <h3 class="text-lg font-bold mb-2 text-green-300">Data Inventaris</h3>
+                    <p class="text-gray-400 mb-3 text-sm">Total Item Inventaris Tercatat:</p>
+                    <div id="summary-dataInventaris" class="text-4xl font-extrabold text-green-400 summary-count">...</div>
+                </a>
+
+                <a href="docs.html" class="p-6 card-menu border-l-4 border-yellow-400">
+                    <h3 class="text-lg font-bold mb-2 text-yellow-300">Dokumentasi Pekerjaan</h3>
+                    <p class="text-gray-400 mb-3 text-sm">Jumlah Link Proyek:</p>
+                    <div id="summary-dokumentasiPekerjaan" class="text-4xl font-extrabold text-yellow-400 summary-count">...</div>
+                </a>
+                
+                <a href="cctv.html" class="p-6 card-menu border-l-4 border-red-400">
+                    <h3 class="text-lg font-bold mb-2 text-red-300">Akun CCTV</h3>
+                    <p class="text-gray-400 mb-3 text-sm">Total Lokasi CCTV Tercatat:</p>
+                    <div id="summary-dataCCTV" class="text-4xl font-extrabold text-red-400 summary-count">...</div>
+                </a>
+                
+                <a href="email.html" class="p-6 card-menu border-l-4 border-purple-400">
+                    <h3 class="text-lg font-bold mb-2 text-purple-300">Akun Email</h3>
+                    <p class="text-gray-400 mb-3 text-sm">Total Akun Email:</p>
+                    <div id="summary-dataEmail" class="text-4xl font-extrabold text-purple-400 summary-count">...</div>
+                </a>
+
+                <a href="email.html" class="p-6 card-menu border-l-4 border-indigo-400">
+                    <h3 class="text-lg font-bold mb-2 text-indigo-300">Akun ESB</h3>
+                    <p class="text-gray-400 mb-3 text-sm">Total Akun ESB:</p>
+                    <div id="summary-dataESB" class="text-4xl font-extrabold text-indigo-400 summary-count">...</div>
+                </a>
+
+            </div>
+            
+        </div>
+        
+    </main>
+    
+    <footer class="fixed bottom-0 left-64 right-0 bg-gray-900 bg-opacity-90 text-center p-2 text-xs text-gray-500 z-10">
+        &copy; 2025 Data Center. PT Kollega Group Indonesia.
+    </footer>
+    
+    <script src="app.js"></script>
+    <script>
+        // Panggil fungsi untuk memuat ringkasan
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSummary('dataMember', 'summary-dataMember');
+            loadSummary('dataInventaris', 'summary-dataInventaris');
+            loadSummary('dokumentasiPekerjaan', 'summary-dokumentasiPekerjaan');
+            loadSummary('dataCCTV', 'summary-dataCCTV');
+            loadSummary('dataEmail', 'summary-dataEmail');
+            loadSummary('dataESB', 'summary-dataESB');
+        });
+    </script>
+</body>
+</html>
